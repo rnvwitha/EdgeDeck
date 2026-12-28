@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>EdgeDeck • Gesture studio</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<!--ICONS-->
+<header><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M9 10h21l-3 5H14l-4 7h12l-3 5H4zM16 17h10l-2 3H14z" fill="#151713"/></svg>EdgeDeck</div>
+  <nav aria-label="Main"><button data-page="studio" class="on"><i data-i="layout-grid"></i>Studio</button><button data-page="tuning"><i data-i="sliders-horizontal"></i>Settings</button><button data-page="guide"><i data-i="book-open"></i>Guide</button></nav>
+  <button id="power"></button>
+</div></header>
+<main class="wrap">
+  <div id="warning" role="alert" hidden></div>
+  <section id="studio">
+    <div class="title"><h1>Gesture studio</h1><div class="seg" id="profiles" aria-label="Profile"></div></div>
+    <div class="grid">
+      <article class="lab">
+        <div class="cardhead"><h2>Practice pad</h2><span id="mode"></span></div>
+        <div class="stage">
+          <div id="pad" aria-label="Practice pad. Drag across an edge, tap a top button, or draw in the center.">
+            <div id="left" class="rail lilac"></div>
+            <div id="right" class="rail mint"></div>
+            <div id="bottom" class="rail amber"></div>
+            <div id="tops"><div id="top1"></div><div id="top2"></div><div id="top3"></div></div>
+            <div id="center">
+              <svg class="orbit" viewBox="0 0 128 128" aria-hidden="true">
+                <defs><linearGradient id="trail" x1=".15" y1=".1" x2=".85" y2=".85"><stop stop-color="#cff88b" stop-opacity=".04"/><stop offset="1" stop-color="#c9fb7d"/></linearGradient></defs>
+                <circle cx="64" cy="64" r="58" stroke="#a8c17f" stroke-opacity=".23" stroke-dasharray="1 5"/>
+                <circle cx="64" cy="64" r="41" stroke="#a8c17f" stroke-opacity=".18"/>
+                <path d="M25 52 A41 41 0 1 1 42 99" stroke="url(#trail)" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="42" cy="99" r="11" fill="#c9fb7d" opacity=".19"/>
+                <circle cx="42" cy="99" r="5" fill="#d1ff8c"/>
+                <path d="M60 64h8m-4-4v8" stroke="#bad194" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <canvas></canvas>
+          </div>
+        </div>
+        <div class="readout"><span id="symbol"></span><div role="status"><strong id="action"></strong><p id="hint"></p></div></div>
+      </article>
+      <article class="map">
+        <div class="cardhead"><h2>Bindings</h2><button id="reset" class="subtle"><i data-i="refresh-cw"></i>Reset profile</button></div>
+        <div id="tabs" class="seg"><button class="on" data-tab="0">Edges &amp; taps</button><button data-tab="1">Center gestures</button></div>
+        <div id="bindings"></div>
+      </article>
+    </div>
+    <div id="summary"></div>
+  </section>
+  <section id="tuning" hidden>
+    <div class="title"><h1>Settings</h1><span id="storage"></span></div>
+    <div class="grid equal">
+      <article><h2>Input</h2>
+        <div class="setting"><div><strong>Input source</strong><p id="sourceText"></p></div><select aria-label="Input source" id="Screen"><option value="false">Touchpad</option><option value="true">Screen edges</option></select></div>
+        <div class="setting"><div><strong>Activation key</strong><p>Reserved while active. Pause to free this key.</p></div><select id="Key" aria-label="Activation key"><option value="6">F6</option><option value="7">F7</option><option value="8">F8</option><option value="9">F9</option><option value="10">F10</option></select></div>
+        <label class="setting"><div><strong>Test only</strong><p>Recognize gestures while holding the key without sending commands to Windows.</p></div><input type="checkbox" id="TestOnly"></label>
+        <label class="setting"><div><strong>App-specific profiles</strong><p>Choose a profile based on the active app when you press the key. See Guide for supported apps.</p></div><input type="checkbox" id="Auto"></label>
+        <label class="setting"><div><strong>On-screen feedback</strong><p>Show the action briefly on your monitor.</p></div><input type="checkbox" id="HUD"></label>
+      </article>
+      <article><h2>Gesture tuning</h2>
+        <label class="slider"><strong>Edge width <output id="widthValue"></output></strong><p>Wider edges are easier to hit and leave less space for center gestures.</p><input type="range" min="8" max="20" id="Width"></label>
+        <label class="slider"><strong>Step distance <output id="stepValue"></output></strong><p>Move this far across the surface to trigger each step. A longer distance means fewer steps.</p><input type="range" min="3" max="15" id="Step"></label>
+        <label class="setting"><div><strong>Reverse edge direction</strong><p>Swap both directions on all three sliders.</p></div><input type="checkbox" id="Reverse"></label>
+      </article>
+    </div>
+  </section>
+  <section id="guide" hidden>
+    <div class="title"><h1>Quick guide</h1></div>
+    <div class="grid equal">
+      <article><h2>Try a gesture</h2>
+        <h3>01 &nbsp; Practice in Studio</h3><p>Click and drag on the pad without holding a key. Tap a button at the top, slide along a colored edge or draw in the middle. Practice never sends a command.</p>
+        <h3>02 &nbsp; Use it in Windows</h3><p>Keep EdgeDeck open or minimized. Focus your target app. Hold <kbd class="key"></kbd> before touching the pad. Use one finger, lift it, then release the key. Some laptops also require Fn. Pause to return the key to other apps.</p>
+        <h3>03 &nbsp; No input detected?</h3><p>Choose Screen edges under Settings. Position your pointer over the desired part of the monitor, hold the activation key, move and release. For a top button, press and release without moving. No click needed.</p>
+      </article>
+      <article><h2>Make it yours</h2>
+        <h3>Choose a profile</h3><p>With app-specific profiles enabled, VLC and Spotify use Media, common web browsers use Browser, and apps like VS Code, Figma and Krita use Creative. Other apps use the selected profile.</p>
+        <h3>Remap a gesture</h3><p>Select a row in Bindings. Edges use paired actions. Buttons, circles and swipes also accept your own key combinations. Try a clockwise circle for Task view in Everyday.</p>
+        <h3>Know the limits</h3><p>Windows may still move the pointer or interpret taps. Media seek sends arrow keys to the focused app. Brightness requires a compatible built-in display. Avoid holding extra modifiers. Elevated windows can block shortcuts.</p>
+      </article>
+    </div>
+  </section>
+  <footer id="foot"></footer>
+</main>
+<dialog id="picker"><div id="choices"></div></dialog>
+<script>/*APP*/</script>
+</body></html>

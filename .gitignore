@@ -1,0 +1,6 @@
+*.syso
+*.exe
+dist/
+__pycache__/
+*.wasm
+EdgeDeck-Demo.html
