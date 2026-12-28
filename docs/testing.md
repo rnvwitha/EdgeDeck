@@ -33,3 +33,5 @@ python -m http.server 9366 --bind 127.0.0.1 --directory dist
 ```
 
 In another terminal run `python tools/check_ui.py http://127.0.0.1:9366`. The suite exercises gesture recognition, settings, remapping, profile resets and responsive layouts. Browser checks never send Windows actions.
+
+Run `python tools/package.py` from a clean checkout to generate both portable ZIPs, the demo and SHA-256 checksums under `dist`. This also checks the executable architecture, GUI subsystem, ZIP contents and Go vet results.
