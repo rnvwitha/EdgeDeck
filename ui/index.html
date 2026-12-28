@@ -20,9 +20,9 @@
     <div class="title"><h1>Gesture studio</h1><div class="seg" id="profiles" aria-label="Profile"></div></div>
     <div class="grid">
       <article class="lab">
-        <div class="cardhead"><h2>Practice pad</h2><span id="mode"></span></div>
+        <div class="cardhead"><h2>Control pad</h2><span id="mode"></span></div>
         <div class="stage">
-          <div id="pad" aria-label="Practice pad. Drag across an edge, tap a top button, or draw in the center.">
+          <div id="pad" aria-label="Control pad. Drag across an edge, tap a top button, or draw in the center.">
             <div id="left" class="rail lilac"></div>
             <div id="right" class="rail mint"></div>
             <div id="bottom" class="rail amber"></div>
@@ -56,7 +56,8 @@
     <div class="grid equal">
       <article><h2>Input</h2>
         <div class="setting"><div><strong>Input source</strong><p id="sourceText"></p></div><select aria-label="Input source" id="Screen"><option value="false">Touchpad</option><option value="true">Screen edges</option></select></div>
-        <div class="setting"><div><strong>Activation key</strong><p>Reserved while active. Pause to free this key.</p></div><select id="Key" aria-label="Activation key"><option value="6">F6</option><option value="7">F7</option><option value="8">F8</option><option value="9">F9</option><option value="10">F10</option></select></div>
+        <div class="setting"><div><strong>Activation key</strong><p>Hold Left Alt alone for gestures. Right Alt stays available for AltGr.</p></div><select id="Key" aria-label="Activation key"><option value="0">Left Alt</option><option value="6">F6</option><option value="7">F7</option><option value="8">F8</option><option value="9">F9</option><option value="10">F10</option></select></div>
+        <label class="setting"><div><strong>Lock cursor during gestures</strong><p>Keep the pointer in place in both input modes until you release the activation key.</p></div><input type="checkbox" id="LockCursor"></label>
         <label class="setting"><div><strong>Test only</strong><p>Recognize gestures while holding the key without sending commands to Windows.</p></div><input type="checkbox" id="TestOnly"></label>
         <label class="setting"><div><strong>App-specific profiles</strong><p>Choose a profile based on the active app when you press the key. See Guide for supported apps.</p></div><input type="checkbox" id="Auto"></label>
         <label class="setting"><div><strong>On-screen feedback</strong><p>Show the action briefly on your monitor.</p></div><input type="checkbox" id="HUD"></label>
@@ -72,14 +73,15 @@
     <div class="title"><h1>Quick guide</h1></div>
     <div class="grid equal">
       <article><h2>Try a gesture</h2>
-        <h3>01 &nbsp; Practice in Studio</h3><p>Click and drag on the pad without holding a key. Tap a button at the top, slide along a colored edge or draw in the middle. Practice never sends a command.</p>
-        <h3>02 &nbsp; Use it in Windows</h3><p>Keep EdgeDeck open or minimized. Focus your target app. Hold <kbd class="key"></kbd> before touching the pad. Use one finger, lift it, then release the key. Some laptops also require Fn. Pause to return the key to other apps.</p>
-        <h3>03 &nbsp; No input detected?</h3><p>Choose Screen edges under Settings. Position your pointer over the desired part of the monitor, hold the activation key, move and release. For a top button, press and release without moving. No click needed.</p>
+        <h3>01 &nbsp; Use the control pad</h3><p>Click or drag directly on the control pad without holding a key. It sends real commands to Windows. Turn on Test only in Settings to see labels without triggering actions.</p>
+        <h3>02 &nbsp; Use it in Windows</h3><p>Focus the app you want to control. Hold <kbd class="key"></kbd> before touching the pad. Use one finger, lift it, then release the key. To use Alt+Tab, press Tab before touching the pad.</p>
+        <h3>03 &nbsp; Run in the background</h3><p>Close the window with X to keep gestures active. Click the EdgeDeck tray icon to reopen. Right-click it to pause, resume or quit.</p>
+        <h3>04 &nbsp; No input detected?</h3><p>Choose Screen edges under Settings. Position your pointer over the desired part of the monitor, hold the activation key, move and release. For a top button, press and release without moving. No click needed.</p>
       </article>
       <article><h2>Make it yours</h2>
         <h3>Choose a profile</h3><p>With app-specific profiles enabled, VLC and Spotify use Media, common web browsers use Browser, and apps like VS Code, Figma and Krita use Creative. Other apps use the selected profile.</p>
         <h3>Remap a gesture</h3><p>Select a row in Bindings. Edges use paired actions. Buttons, circles and swipes also accept your own key combinations. Try a clockwise circle for Task view in Everyday.</p>
-        <h3>Know the limits</h3><p>Windows may still move the pointer or interpret taps. Media seek sends arrow keys to the focused app. Brightness requires a compatible built-in display. Avoid holding extra modifiers. Elevated windows can block shortcuts.</p>
+        <h3>Know the limits</h3><p>Cursor lock keeps the pointer still. Windows can still interpret taps and clicks. Media seek sends arrow keys to the focused app. Brightness requires a compatible built-in display. Avoid holding extra modifiers. Elevated windows can block shortcuts.</p>
       </article>
     </div>
   </section>

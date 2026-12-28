@@ -166,6 +166,7 @@ func (d *touchDevice) read(report []byte) {
 	}
 }
 func blockTouch() {
+	unlockPointer()
 	live.blocked = true
 	sample("cancel", live.last)
 	toast("Use one finger · release and retry")

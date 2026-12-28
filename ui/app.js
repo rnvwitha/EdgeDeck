@@ -1,4 +1,5 @@
 'use strict'
+const session = '__STUDIO_SESSION__'
 const $ = (id) => document.getElementById(id)
 const icon = (i) => '<svg aria-hidden="true" class="icon"><use href="#i-' + i + '"/></svg>'
 const profiles = ['Everyday', 'Media', 'Browser', 'Creative']
@@ -79,10 +80,13 @@ function paintPad(profile) {
     $(z).title = zones[z][0] + ' · ' + bindName(z, m[z])
   }
 }
+function activationLabel() {
+  return c.Key === 0 ? 'Left Alt' : 'F' + c.Key
+}
 function render() {
   $('power').innerHTML =
     '<span class="dot"></span>' +
-    (c.Paused ? 'Paused' : model.demo ? 'Demo' : c.TestOnly ? 'Test only' : 'Active') +
+    (c.Paused ? 'Paused' : c.TestOnly ? 'Test only' : 'Active') +
     icon(c.Paused ? 'play' : 'pause')
   $('power').classList.toggle('paused', c.Paused)
   $('power').title = c.Paused ? 'Resume gestures' : 'Pause gestures and free the key'
@@ -109,7 +113,7 @@ function render() {
       'Input',
       c.Screen ? 'Screen edges' : 'Precision touchpad',
     ],
-    ['keyboard', 'Activation', 'Hold <kbd>F' + c.Key + '</kbd>'],
+    ['keyboard', 'Activation', 'Hold <kbd>' + activationLabel() + '</kbd>'],
     ['layers', 'Profile switching', c.Auto ? 'Automatic' : 'Manual'],
   ]
     .map(
@@ -124,28 +128,22 @@ function render() {
         '</button>',
     )
     .join('')
-  document.querySelectorAll('.key').forEach((k) => (k.textContent = 'F' + c.Key))
+  document.querySelectorAll('.key').forEach((k) => (k.textContent = activationLabel()))
   for (const el of document.querySelectorAll('#tuning input,#tuning select')) {
     if (el.type === 'checkbox') el.checked = c[el.id]
     else el.value = c[el.id]
   }
   $('sourceText').textContent = c.Screen
-    ? 'Start at a monitor edge or draw with the pointer while holding the key.'
+    ? 'Position the pointer first. Hold the key and move your mouse or slide on the pad.'
     : 'Uses one finger on a compatible Windows Precision Touchpad.'
-  $('storage').textContent = model.demo
-    ? 'Preview settings last until you reload.'
-    : 'Changes are saved on this PC.'
-  $('foot').textContent = model.demo
-    ? 'Offline demo   ·   No Windows actions are sent. Changes last until you reload.'
-    : c.Paused
-      ? 'Paused. Practice is still available.'
-      : c.TestOnly
-        ? 'Test only · Windows actions are disabled in Settings.'
-        : 'Hold F' +
-          c.Key +
-          (c.Screen
-            ? ' while moving the pointer. Release to finish.'
-            : ' before touching the pad. Lift your finger before releasing the key.')
+  $('storage').textContent = 'Changes are saved on this PC.'
+  $('foot').textContent = c.Paused
+    ? 'Paused. Resume from here or the tray icon.'
+    : c.TestOnly
+      ? 'Test only · Turn off Test only in Settings for live actions.'
+      : 'Hold ' +
+        activationLabel() +
+        ' to activate gestures. Close to the tray to keep them running.'
   values()
   idle()
 }
@@ -180,11 +178,11 @@ async function save() {
   const version = ++editVersion
   render()
   try {
-    const msg = await deckSave(c)
+    const msg = await deckSave(session, c)
     if (version === editVersion) warning(msg)
   } catch (err) {
     if (version === editVersion) {
-      c = (await deckRead()).config
+      c = (await deckRead(session)).config
       render()
       warning(String(err))
     }
@@ -256,10 +254,18 @@ function navigate(name) {
 }
 function idle() {
   clearTimeout(resetTimer)
-  $('mode').innerHTML = icon('mouse-pointer-2') + 'Simulation'
+  $('mode').innerHTML = icon('activity') + (c.Paused ? 'Paused' : c.TestOnly ? 'Test only' : 'Live')
   $('symbol').innerHTML = icon('mouse-pointer-click')
-  $('action').textContent = 'Try a gesture'
-  $('hint').textContent = 'Drag along an edge, tap a button or draw a circle.'
+  $('action').textContent = c.Paused
+    ? 'Gestures paused'
+    : c.TestOnly
+      ? 'Test a gesture'
+      : 'Ready to control Windows'
+  $('hint').textContent = c.Paused
+    ? 'Click Paused to resume.'
+    : c.TestOnly
+      ? 'No commands will be sent.'
+      : 'Tap or drag here for live actions. Hold ' + activationLabel() + ' in other apps.'
   clearPad()
 }
 function clearPad() {
@@ -270,6 +276,12 @@ function clearPad() {
 let prev = null
 function feedback(r) {
   clearTimeout(resetTimer)
+  if ('Paused' in r) {
+    c.Paused = r.Paused
+    warning(r.Warning)
+    render()
+    return
+  }
   if ('Held' in r) {
     holding = r.Held
     if (holding) {
@@ -280,9 +292,13 @@ function feedback(r) {
         icon('activity') + (c.TestOnly ? 'Test · ' : 'Live · ') + profiles[r.Profile]
       $('action').textContent = 'Listening for a gesture'
       $('hint').textContent = c.Screen
-        ? 'Move your pointer, then release the key.'
+        ? 'Move your mouse, then release the key.'
         : 'Use one finger on the touchpad.'
     } else {
+      if (r.Cancelled) {
+        idle()
+        return
+      }
       if (!r.Seen) {
         $('action').textContent = 'No contact detected'
         $('hint').textContent = 'Try Screen edges in Settings.'
@@ -325,10 +341,7 @@ function feedback(r) {
     $('symbol').innerHTML = icon(glyph(r.Zone, r.Action))
     $('action').textContent = r.Label
     $('hint').textContent =
-      zones[r.Zone][0] +
-      ' · ' +
-      profiles[r.Profile] +
-      (holding ? (c.TestOnly ? ' · Test only' : ' · Live') : ' · Practice only')
+      zones[r.Zone][0] + ' · ' + profiles[r.Profile] + (c.TestOnly ? ' · Test only' : ' · Live')
   } else if (r.Done && !rail(r.Zone)) {
     $('action').textContent = 'No gesture matched'
     $('hint').textContent = 'Try a wider circle or a straight swipe.'
@@ -339,9 +352,10 @@ function feedback(r) {
   }
 }
 window.feedback = feedback
-async function practice(e, kind) {
+async function control(e, kind) {
   const box = pad.getBoundingClientRect()
-  const r = await deckTry(
+  const r = await deckPad(
+    session,
     kind,
     (e.clientX - box.left) / box.width,
     (e.clientY - box.top) / box.height,
@@ -349,7 +363,7 @@ async function practice(e, kind) {
   if (!holding) feedback(r)
 }
 async function launch() {
-  model = await deckRead()
+  model = await deckRead(session)
   c = model.config
   document.querySelectorAll('[data-i]').forEach((el) => (el.outerHTML = icon(el.dataset.i)))
   warning(model.warning)
@@ -398,24 +412,24 @@ async function launch() {
     save()
   }
   pad.onpointerdown = (e) => {
-    if (holding || strokeId != null || e.button !== 0) return
+    if (c.Paused || holding || strokeId != null || e.button !== 0) return
     strokeId = e.pointerId
     pad.setPointerCapture(strokeId)
-    practice(e, 'down')
+    control(e, 'down')
   }
   pad.onpointermove = (e) => {
-    if (e.pointerId === strokeId) practice(e, 'move')
+    if (e.pointerId === strokeId) control(e, 'move')
   }
   pad.onpointerup = (e) => {
     if (e.pointerId !== strokeId) return
     strokeId = null
-    practice(e, 'move')
-    practice(e, 'up')
+    control(e, 'move')
+    control(e, 'up')
   }
   pad.onlostpointercapture = (e) => {
     if (e.pointerId === strokeId) {
       strokeId = null
-      practice(e, 'cancel')
+      control(e, 'cancel')
     }
   }
   for (const name of ['dragover', 'drop']) window.addEventListener(name, (e) => e.preventDefault())

@@ -1,4 +1,4 @@
-"""Build and verify both portable Windows ZIPs plus the standalone demo."""
+"""Build and verify both portable Windows ZIPs."""
 from hashlib import sha256
 from pathlib import Path
 from struct import unpack_from
@@ -42,9 +42,6 @@ for arch, name, machine in [("amd64", "x64", 0x8664), ("arm64", "ARM64", 0xAA64)
     assets.append(target)
     print("Verified", target.name)
 
-demo = out / "EdgeDeck-Demo.html"
-run([sys.executable, str(root / "tools/preview.py"), str(demo)], check=True)
-assets.append(demo)
 checksums = "".join(f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in assets)
 (out / "SHA256SUMS.txt").write_text(checksums, encoding="ascii")
 print(checksums)

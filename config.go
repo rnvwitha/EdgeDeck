@@ -60,14 +60,14 @@ var pairs = map[string]Pair{
 var zones = []string{"left", "right", "bottom", "top1", "top2", "top3", "cw", "ccw", "west", "east", "north", "south"}
 
 type Config struct {
-	Active                                       int
-	Width, Step, Key                             int
-	Reverse, Paused, Screen, HUD, Auto, TestOnly bool
-	Profiles                                     []map[string]string
+	Active                                                   int
+	Width, Step, Key                                         int
+	Reverse, Paused, Screen, HUD, Auto, TestOnly, LockCursor bool
+	Profiles                                                 []map[string]string
 }
 
 func defaults() Config {
-	c := Config{Width: 14, Step: 6, Key: 8, HUD: true}
+	c := Config{Width: 14, Step: 6, Key: leftAlt, HUD: true, LockCursor: true}
 	for _, row := range [][]string{
 		{"brightness", "volume", "seek", "shot", "play", "mute", "view", "desktop", "pinLeft", "pinRight", "max", "min"},
 		{"tracks", "volume", "seek", "prev", "play", "next", "full", "mute", "leftKey", "rightKey", "louder", "quieter"},
@@ -101,7 +101,7 @@ func resolve(id string) (Command, bool) {
 
 func (c Config) validate() error {
 	bad := errors.New("Invalid profile or gesture setting")
-	if c.Active < 0 || c.Active >= 4 || len(c.Profiles) != 4 || c.Width < 8 || c.Width > 20 || c.Step < 3 || c.Step > 15 || !slices.Contains([]int{6, 7, 8, 9, 10}, c.Key) {
+	if c.Active < 0 || c.Active >= 4 || len(c.Profiles) != 4 || c.Width < 8 || c.Width > 20 || c.Step < 3 || c.Step > 15 || !slices.Contains([]int{leftAlt, 6, 7, 8, 9, 10}, c.Key) {
 		return bad
 	}
 	for _, profile := range c.Profiles {

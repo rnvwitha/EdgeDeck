@@ -1,5 +1,4 @@
-// The portable practice demo uses the very same Go recognizer and command
-// catalog. No Windows input, process access or OS actions are linked into it.
+// Browser test harness only. No Windows input or OS actions are linked.
 package main
 
 import (
@@ -13,23 +12,24 @@ func asJS(v any) any {
 }
 func main() {
 	c := defaults()
+	c.TestOnly = true
 	var stroke Stroke
 	js.Global().Set("deckRead", js.FuncOf(func(_ js.Value, _ []js.Value) any {
 		m := model(c)
-		m["demo"] = true
+
 		return asJS(m)
 	}))
 	js.Global().Set("deckSave", js.FuncOf(func(_ js.Value, a []js.Value) any {
 		var v Config
-		if json.Unmarshal([]byte(js.Global().Get("JSON").Call("stringify", a[0]).String()), &v) != nil || v.validate() != nil {
+		if json.Unmarshal([]byte(js.Global().Get("JSON").Call("stringify", a[1]).String()), &v) != nil || v.validate() != nil {
 			return "Invalid configuration"
 		}
 		c = v
 		stroke = Stroke{}
 		return ""
 	}))
-	js.Global().Set("deckTry", js.FuncOf(func(_ js.Value, a []js.Value) any {
-		return asJS(c.result(c.Active, &stroke, a[0].String(), a[1].Float(), a[2].Float()))
+	js.Global().Set("deckPad", js.FuncOf(func(_ js.Value, a []js.Value) any {
+		return asJS(c.result(c.Active, &stroke, a[1].String(), a[2].Float(), a[3].Float()))
 	}))
 	select {}
 }

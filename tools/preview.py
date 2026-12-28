@@ -1,4 +1,4 @@
-"""Build a single-file, offline practice demo with Go WebAssembly."""
+"""Build the browser test fixture with Go WebAssembly. Never shipped in releases."""
 import subprocess
 import os
 from base64 import b64encode

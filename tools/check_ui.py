@@ -1,4 +1,4 @@
-"""Exercise the offline demo with Playwright. Pass its local URL and, optionally, a Chromium path."""
+"""Exercise the developer UI fixture with Playwright. Pass its local URL and, optionally, a Chromium path."""
 import sys
 from math import sin, cos, tau
 from playwright.sync_api import sync_playwright
@@ -12,6 +12,8 @@ with sync_playwright() as p:
     page.wait_for_selector('.row',timeout=8000)
     page.set_default_timeout(3000)
     assert page.locator('.row').count()==6
+    assert page.inner_text('#mode')=='Test only'
+    assert 'Left Alt' in page.inner_text('#summary')
     box=page.locator('#pad').bounding_box()
 
     def draw(points, outcome):
@@ -47,6 +49,11 @@ with sync_playwright() as p:
     assert page.inner_text('#power')=='Paused'
     page.click('#power')
     page.click('#summary button')
+    assert page.input_value('#Key')=='0'
+    page.click('#TestOnly')
+    assert page.text_content('#mode')=='Live'
+    assert page.is_checked('#LockCursor')
+    page.click('#LockCursor')
     page.select_option('#Key','9')
     page.select_option('#Screen','true')
     page.click('#Auto')
@@ -54,6 +61,16 @@ with sync_playwright() as p:
     page.click('[data-page="studio"]')
     assert all(s in page.inner_text('#summary') for s in ['F9','Screen edges','Automatic'])
     draw([(.95,.6),(.95,.3)],'Zoom out')
+    page.click('[data-page="tuning"]')
+    assert not page.is_checked('#LockCursor')
+    page.click('#LockCursor')
+    page.select_option('#Key','0')
+    page.click('[data-page="studio"]')
+    assert 'Left Alt' in page.inner_text('#summary')
+    for paused,label in [(True,'Paused'), (False,'Active')]:
+        page.evaluate('(p)=>window.feedback({Paused:p, Warning:""})',paused)
+        assert page.inner_text('#power')==label
+    assert page.is_checked('#LockCursor')
     for width in [375,610,760,900,1024,1440]:
         page.set_viewport_size({'width':width,'height':800})
         for name in ['guide','tuning','studio']:
