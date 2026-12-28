@@ -1,0 +1,2 @@
+b24d0cedef064ca0a3c265765ee45aa2e9aa40ff0abc936e7cb6f3a7b5655b65  EdgeDeck-Windows-x64.zip
+3335e34b1a2bd27fda4020439e158ea5542946ffc0d0a9e2b7940e26fa1e00e4  EdgeDeck-Windows-ARM64.zip
